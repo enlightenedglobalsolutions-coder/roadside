@@ -1,0 +1,646 @@
+<!--
+=============================================================================
+  Roadside — know your rights before you're pulled over (Alberta)
+  A product of Enlightened Global Solutions (EGS)
+  Copyright (c) 2026 Enlightened Global Solutions. All rights reserved.
+
+  IMPORTANT: The content in this app is general legal information about
+  Alberta law, drafted from public sources (Canadian Charter of Rights and
+  Freedoms, Alberta Traffic Safety Act, CCLA and RCMP public guidance).
+  It has NOT been reviewed by a lawyer. Do not treat it as legal advice
+  and do not publish or distribute this app to real users until a
+  qualified Alberta lawyer has reviewed every section for accuracy.
+=============================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Roadside</title>
+<meta name="theme-color" content="#12161C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --ink:#12161C; --ink-2:#191F27; --ink-3:#212933;
+    --line:#2E3944; --line-soft:#25303B;
+    --paper:#EAEEF2; --paper-dim:#9AA7B4; --paper-faint:#657483;
+    --accent:#5B9BD9; --accent-deep:#3E6E96;
+    --warn:#D9A441; --danger:#C0705C;
+    --radius:14px; --radius-sm:10px; --tap:46px;
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --serif:ui-serif,Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:var(--ink);color:var(--paper);font-family:var(--sans);overscroll-behavior:none}
+  .hidden{display:none!important}
+  .wrap{padding:14px 16px calc(var(--safe-b) + 90px)}
+  .topbar{
+    display:flex;align-items:center;gap:10px;
+    padding:calc(var(--safe-t) + 14px) 16px 12px;
+    position:sticky;top:0;background:var(--ink);z-index:10;
+  }
+  .grow{flex:1;min-width:0}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper-faint)}
+  h1{font-family:var(--serif);font-size:22px;font-weight:600;margin:2px 0 0}
+  h2{font-family:var(--serif);font-size:19px;margin:0 0 12px}
+  .icon-btn{
+    width:var(--tap);height:var(--tap);border:none;border-radius:50%;
+    background:var(--ink-2);color:var(--paper);display:grid;place-items:center;flex:none;
+  }
+  .icon-btn svg{width:21px;height:21px}
+  .icon-btn:active{transform:scale(.94)}
+  .truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .muted{color:var(--paper-dim)}
+  .row{display:flex;align-items:center;gap:12px}
+
+  .card{background:var(--ink-3);border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+  .card.row{cursor:pointer}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin:20px 0 10px}
+  .sec-head .label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper-dim);white-space:nowrap}
+  .sec-head .rule{flex:1;height:1px;background:var(--line)}
+
+  .btn{
+    -webkit-appearance:none;appearance:none;border:none;border-radius:var(--radius-sm);
+    background:var(--ink-2);color:var(--paper);font-size:15px;font-weight:600;
+    padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:8px;
+    min-height:var(--tap);cursor:pointer;text-decoration:none;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.block{width:100%}
+  .btn.sm{padding:8px 12px;font-size:13px;min-height:36px}
+  .btn.primary{background:var(--accent);color:#0d1b26}
+  .btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+  .btn svg{width:18px;height:18px}
+
+  .topic-card{background:var(--ink-3);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer}
+  .topic-card .em{font-size:26px;flex:none}
+  .topic-card .t{font-family:var(--serif);font-size:16px;margin-bottom:2px}
+  .topic-card .s{font-size:12.5px;color:var(--paper-faint)}
+
+  .must{border-left:3px solid var(--warn);background:var(--ink-3);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 14px;margin-bottom:10px}
+  .must b{color:var(--warn);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+  .choice{border-left:3px solid var(--accent);background:var(--ink-3);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 14px;margin-bottom:10px}
+  .choice b{color:var(--accent);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+  .script{
+    background:var(--ink-2);border:1px dashed var(--line);border-radius:var(--radius-sm);
+    padding:12px 14px;margin:10px 0;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.5;color:var(--paper);
+  }
+  .body-text{font-size:14.5px;line-height:1.7;color:var(--paper-dim);margin-bottom:12px}
+  .body-text b{color:var(--paper)}
+
+  .disclaimer{
+    background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px 14px;font-size:12px;line-height:1.6;color:var(--paper-faint);margin-bottom:14px;
+  }
+  .disclaimer b{color:var(--warn)}
+
+  .empty{padding:60px 30px;text-align:center;color:var(--paper-faint)}
+  .empty svg{width:38px;height:38px;color:var(--line);margin-bottom:14px}
+  .empty .t{color:var(--paper);font-family:var(--serif);font-size:17px;margin-bottom:6px}
+
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end}
+  .sheet{
+    background:var(--ink-2);width:100%;max-height:88vh;overflow-y:auto;
+    border-radius:20px 20px 0 0;padding:10px 18px calc(var(--safe-b) + 22px);
+  }
+  .grab{width:36px;height:4px;background:var(--line);border-radius:3px;margin:8px auto 14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--paper-faint);margin-bottom:6px}
+  .input{
+    width:100%;background:var(--ink-3);border:1px solid var(--line);color:var(--paper);
+    border-radius:var(--radius-sm);padding:12px 13px;font-size:15px;font-family:inherit;
+  }
+
+  #toast{
+    position:fixed;left:50%;bottom:calc(var(--safe-b) + 24px);transform:translateX(-50%);
+    background:var(--paper);color:var(--ink);padding:10px 18px;border-radius:30px;
+    font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:80;
+  }
+  #toast.show{opacity:1}
+
+  .nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:15;
+    background:var(--ink-2);border-top:1px solid var(--line-soft);
+    display:flex;padding-bottom:var(--safe-b);
+  }
+  .nav button{
+    flex:1;background:none;border:none;padding:10px 4px 8px;display:flex;flex-direction:column;
+    align-items:center;gap:3px;color:var(--paper-faint);font-family:var(--sans);font-size:10.5px;
+  }
+  .nav button svg{width:22px;height:22px}
+  .nav button.active{color:var(--accent)}
+
+  .quick-btn{
+    display:block;width:100%;background:var(--warn);color:#231a07;border:none;border-radius:var(--radius);
+    padding:18px;font-family:var(--serif);font-size:19px;font-weight:600;text-align:center;margin-bottom:18px;cursor:pointer;
+  }
+  .quick-btn small{display:block;font-family:var(--sans);font-weight:600;font-size:12px;margin-top:4px;opacity:.75}
+
+  #install-banner,#backup-banner{
+    position:fixed;left:12px;right:12px;bottom:calc(var(--safe-b) + 70px);z-index:40;
+    background:var(--ink-3);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 10px 12px 16px;display:flex;align-items:center;gap:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  #install-banner .txt,#backup-banner .txt{flex:1;font-size:13px;line-height:1.4;color:var(--paper-dim)}
+  #install-banner .txt b,#backup-banner .txt b{color:var(--paper);display:block;font-family:var(--serif);font-size:15px;margin-bottom:2px}
+
+  #lock{position:fixed;inset:0;background:var(--ink);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+<div class="nav" id="nav"></div>
+
+<script>
+/* ============================================================
+   ROADSIDE — know your rights before you're pulled over.
+   Alberta-focused. Single-file PWA. Everything on-device.
+   Working title — change APP_NAME below to rename.
+   ============================================================ */
+const APP_NAME = "Roadside";
+const LAST_REVIEWED = "Not yet reviewed by a lawyer — draft content only";
+
+/* EGS CORE — fill in your real BTC / Stripe / PayPal / Wise values below.
+   Interac is already your real EGS details. Identical across every app. */
+const PAYMENT_CONFIG = {
+  interacEmail: 'egspay.pay@gmail.com',
+  interacMemo: 'Roadside Donation',
+  btc: 'YOUR_BTC_ADDRESS',
+  stripe: 'STRIPE_PAYMENT_LINK',
+  paypal: 'PAYPAL_DONATE_LINK',
+  wise: 'WISE_PAYMENT_LINK'
+};
+const PAYMENT_TABS = [
+  {id:'interac', label:'\ud83c\udfe6 Interac'},
+  {id:'btc', label:'\u20bf Bitcoin'},
+  {id:'card', label:'\ud83d\udcb3 Credit Card'},
+  {id:'paypal', label:'PayPal'},
+  {id:'wise', label:'Wise'}
+];
+let supportTab = 'interac';
+
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4V20.5H6z"/><path d="M14.5 3.5V8h4.5M9 13h6M9 16.5h6"/></svg>',
+  card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4.7a7.7 7.7 0 0 0-2.6-1.5L14 2h-4l-.4 2.7a7.7 7.7 0 0 0-2.6 1.5l-2.4-.7-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-.7a7.7 7.7 0 0 0 2.6 1.5L10 22h4l.4-2.7a7.7 7.7 0 0 0 2.6-1.5l2.4.7 2-3.4-2-1.6z"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  chevronR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l5 5M4 20l1-4L16 5l4 4L9 20z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 12l5 5 5-5M5 21h14"/></svg>',
+  upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8M7 12l5-5 5 5M5 3h14"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.4C.8 7.8 3 4 6.6 4c2 0 3.4 1 4.4 2.4C12 4.9 13.4 4 15.4 4 19 4 21.2 7.8 19.6 11.6 17.5 16.4 12 21 12 21z"/></svg>'
+};
+
+/* ---- storage ---- */
+const K = { settings:'rs.settings', contact:'rs.contact', bookmarks:'rs.bookmarks' };
+function load(k,f){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):f; }catch(e){ return f; } }
+function safeSave(key,value){
+  const existing=localStorage.getItem(key);
+  const isEmpty=value==null||(Array.isArray(value)&&value.length===0)||(typeof value==='object'&&Object.keys(value).length===0);
+  if(isEmpty && existing && existing!=='[]' && existing!=='{}'){ return; }
+  localStorage.setItem(key,JSON.stringify(value));
+  localStorage.setItem(key+'__bak',JSON.stringify(value));
+}
+function safeLoad(key,fallback){
+  try{ const raw=localStorage.getItem(key); if(raw) return JSON.parse(raw);
+    const bak=localStorage.getItem(key+'__bak'); if(bak) return JSON.parse(bak);
+  }catch(e){}
+  return fallback;
+}
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persisted().then(y=>{ if(!y) navigator.storage.persist(); }); }
+
+let settings = safeLoad(K.settings,{lastBackupAt:null});
+let contact = safeLoad(K.contact,{name:'',phone:'',message:"I've been pulled over by police. I'm okay, just letting you know where I am in case you don't hear from me soon."});
+let bookmarks = safeLoad(K.bookmarks,[]);
+const persist = {
+  settings:()=>safeSave(K.settings,settings),
+  contact:()=>safeSave(K.contact,contact),
+  bookmarks:()=>safeSave(K.bookmarks,bookmarks)
+};
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function now(){ return Date.now(); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
+
+/* ---- toast ---- */
+let toastT=null;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800); }
+
+/* ============================================================
+   CONTENT — general information only, not legal advice.
+   Every section drafted from public sources (Canadian Charter of
+   Rights and Freedoms, Alberta Traffic Safety Act, CCLA and RCMP
+   public guidance). NEEDS LAWYER REVIEW before real-world use.
+   ============================================================ */
+const TOPICS = [
+  {
+    id:'before', em:'\ud83d\udccb', title:'Before You\u2019re Stopped',
+    sub:'A little prep goes a long way',
+    body:`
+      <div class="body-text">Keep your driver\u2019s licence, vehicle registration, and proof of insurance somewhere you can reach easily without digging around \u2014 a glovebox pocket you actually remember. In Alberta you\u2019re legally required to produce these on request.</div>
+      <div class="body-text">Under the Canadian Charter of Rights and Freedoms, you have real protections during a stop \u2014 but in Alberta, driving is treated as a <b>privilege, not a right</b>, and the Traffic Safety Act gives police fairly broad power to pull vehicles over, even with minimal grounds. Knowing that going in helps set realistic expectations.</div>
+      <div class="body-text">The single biggest practical thing you can do: know the difference between what you <b>must</b> do and what\u2019s <b>your choice</b> \u2014 covered in the next section \u2014 so you\u2019re not deciding under pressure in the moment.</div>
+    `
+  },
+  {
+    id:'moment', em:'\ud83d\udea8', title:'The Moment It Happens',
+    sub:'Physical safety steps, first',
+    body:`
+      <div class="body-text">Traffic stops are one of the most dangerous parts of police work \u2014 officers are trained to watch for sudden movement, and so is your safety on the line. The physical steps matter as much as knowing your rights.</div>
+      <div class="must"><b>Do this</b>Slow down and pull over to the right as soon as it\u2019s safely possible. Stay in your vehicle unless told otherwise. Turn on the interior light if it\u2019s dark. Roll your window down and keep your hands visible \u2014 on the wheel is fine.</div>
+      <div class="body-text">Stay calm. Don\u2019t argue the stop itself in the moment \u2014 that\u2019s not where fairness gets decided, and escalating rarely helps you. If you believe the stop was unfair, that\u2019s a conversation for a lawyer afterward, not the roadside.</div>
+    `
+  },
+  {
+    id:'must-vs-choice', em:'\u2696\ufe0f', title:'What You Must Provide vs. What\u2019s Your Choice',
+    sub:'The distinction that actually matters',
+    body:`
+      <div class="must"><b>You must provide</b>Your name, address, and date of birth if asked. Your driver\u2019s licence, vehicle registration, and proof of insurance. This is a legal requirement when you\u2019re driving in Alberta.</div>
+      <div class="choice"><b>Your choice</b>Beyond the reason for the stop, you generally don\u2019t have to answer further questions \u2014 like where you\u2019re coming from or where you\u2019re going. You can decline politely.</div>
+      <div class="script">"I\u2019m happy to give you my licence, registration and insurance. I\u2019d prefer not to answer other questions."</div>
+      <div class="body-text">If you\u2019re signed a ticket, signing it isn\u2019t an admission of guilt \u2014 it\u2019s just confirming you received it. You can still contest it later.</div>
+    `
+  },
+  {
+    id:'search', em:'\ud83d\udd0d', title:'Search & Consent',
+    sub:'What to say, even if it happens anyway',
+    body:`
+      <div class="body-text">Section 8 of the Charter protects you against unreasonable search and seizure. During a routine traffic stop, police generally can\u2019t search your vehicle without a warrant \u2014 unless they have grounds (for example, something illegal in plain view) or you consent.</div>
+      <div class="script">"I do not consent to a search of my vehicle."</div>
+      <div class="body-text">Say it clearly and calmly, even if you think they\u2019ll search anyway. It matters later \u2014 consenting verbally can be used against you, while clearly stating you don\u2019t consent preserves your position even if a search happens on other grounds.</div>
+      <div class="body-text">Cannabis is legal in Alberta, but it\u2019s still an offence to have it <b>readily accessible</b> in a moving vehicle \u2014 keep it sealed and out of reach, same as an open-liquor rule.</div>
+      <div class="body-text">Don\u2019t physically resist a search you disagree with \u2014 state your non-consent, then raise it with a lawyer afterward, not roadside.</div>
+    `
+  },
+  {
+    id:'breath', em:'\ud83e\udee7', title:'Roadside Breath Testing',
+    sub:'Alberta-specific \u2014 read this one carefully',
+    body:`
+      <div class="must"><b>This is different from what many people expect</b>Since December 2020, every police officer in Alberta can demand a roadside breath sample from any driver \u2014 with no grounds or suspicion required at all. This is called Mandatory Alcohol Screening.</div>
+      <div class="must"><b>You must comply immediately</b>If an officer demands a breath sample, Alberta law requires you to provide it right away. You do <b>not</b> have the right to speak to a lawyer before this specific test.</div>
+      <div class="must"><b>Refusing has serious consequences</b>Refusing or failing to comply results in an Administrative Sanction: an automatic licence suspension (around 15 months) plus other penalties and fines \u2014 similar to failing the test itself.</div>
+      <div class="body-text">This is the one area where "know your rights" mostly means knowing there isn\u2019t a way around it \u2014 comply with the breath demand itself, and save any concerns about how the stop was conducted for a lawyer afterward.</div>
+    `
+  },
+  {
+    id:'silence-counsel', em:'\ud83e\udd10', title:'Silence & the Right to a Lawyer',
+    sub:'When each one actually applies',
+    body:`
+      <div class="body-text">Section 7 of the Charter is the foundation for the right to remain silent. But during a <b>routine traffic stop</b>, you\u2019re still required to identify yourself and answer basic questions tied to the reason you were stopped \u2014 it\u2019s not an unqualified "say nothing" situation the way it might be portrayed elsewhere.</div>
+      <div class="body-text">Section 10(b) \u2014 the right to speak to a lawyer without delay \u2014 is one of the Charter rights that\u2019s <b>temporarily limited</b> during an ordinary traffic stop for things like sobriety or documentation checks. It applies fully once you\u2019re formally detained or arrested for something beyond the routine stop itself.</div>
+      <div class="script">"Am I being detained, or am I free to go?"</div>
+      <div class="body-text">This is the single most useful question you can ask. If the officer says you\u2019re free to go, you can calmly leave. If you\u2019re being detained, you can ask why \u2014 and at that point, fuller Charter protections, including the right to counsel, apply.</div>
+    `
+  },
+  {
+    id:'detained', em:'\ud83d\udd12', title:'If You\u2019re Detained or Arrested',
+    sub:'What changes at this point',
+    body:`
+      <div class="must"><b>You have the right to</b>Be told promptly why you\u2019re being detained or arrested. Speak to a lawyer of your choice without delay \u2014 or get free advice from Legal Aid if you don\u2019t have one. Remain silent beyond identifying yourself.</div>
+      <div class="script">"I want to speak to a lawyer. I have nothing further to say until I do."</div>
+      <div class="body-text">Don\u2019t resist, even if you believe the arrest is unfair \u2014 that\u2019s a fight for a courtroom and a lawyer, not the roadside. Anything you say can be used later, so it\u2019s reasonable to say very little beyond asking for counsel.</div>
+      <div class="body-text">If you\u2019re able to, quietly note the time, location, the officer\u2019s name or badge number, and the patrol car number. It\u2019s useful information for a lawyer afterward.</div>
+    `
+  },
+  {
+    id:'after', em:'\ud83d\udcdd', title:'After: Complaints & Follow-Up',
+    sub:'Where to go once it\u2019s over',
+    body:`
+      <div class="body-text">If you believe your rights weren\u2019t respected, the roadside isn\u2019t the place to resolve it \u2014 document what happened and follow up afterward.</div>
+      <div class="body-text">Write down everything while it\u2019s fresh: time, location, officer name/badge number, patrol car number, what was said, and any witnesses. If you were injured, photograph it and seek medical attention.</div>
+      <div class="body-text">For a general complaint about conduct, most Alberta police services (municipal departments, RCMP detachments) have a formal complaints process \u2014 typically through the service\u2019s own professional standards office, or for RCMP specifically, the Civilian Review and Complaints Commission (CRCC). For anything involving serious injury, this may fall to Alberta\u2019s Serious Incident Response Team (ASIRT) instead.</div>
+      <div class="body-text">For anything beyond a general complaint \u2014 or if you\u2019re at all unsure \u2014 talk to a lawyer. Many offer free initial consultations, and Legal Aid Alberta is available if cost is a barrier.</div>
+    `
+  }
+];
+
+function topicById(id){ return TOPICS.find(t=>t.id===id); }
+
+/* ---- router ---- */
+let view={name:'home',param:null};
+function go(name,param=null){ view={name,param}; render(); window.scrollTo(0,0); }
+function goBack(){
+  const to=({topic:'home', privacy:'settings', support:'settings'})[view.name]||'home';
+  go(to);
+}
+
+const $app=document.getElementById('app');
+const $nav=document.getElementById('nav');
+
+function render(){
+  const r=({home:renderHome, topic:renderTopic, script:renderScript, card:renderCard, settings:renderSettings, privacy:renderPrivacy, support:renderSupport})[view.name]||renderHome;
+  $app.innerHTML=r(view.param);
+  bind();
+  renderNav();
+}
+
+function renderNav(){
+  const tabs=[
+    {id:'home', label:'Topics', icon:I.home},
+    {id:'script', label:'Quick Script', icon:I.book},
+    {id:'card', label:'My Card', icon:I.card},
+    {id:'settings', label:'Settings', icon:I.gear}
+  ];
+  $nav.innerHTML=tabs.map(t=>`<button data-nav="${t.id}" class="${view.name===t.id?'active':''}">${t.icon}<span>${t.label}</span></button>`).join('');
+  $nav.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav));
+}
+
+function renderHome(){
+  const cards=TOPICS.map(t=>`<div class="topic-card" data-topic="${t.id}"><span class="em">${t.em}</span><div class="grow"><div class="t">${esc(t.title)}</div><div class="s">${esc(t.sub)}</div></div><span class="muted">${I.chevronR}</span></div>`).join('');
+  return `<div class="topbar"><div class="grow"><span class="eyebrow">Alberta</span><h1>${esc(APP_NAME)}</h1></div></div>
+  <div class="wrap">
+    <div class="disclaimer"><b>Not legal advice.</b> This is general information about Alberta law for your own reference \u2014 not a substitute for a lawyer. Laws change; when in doubt, ask one. <br><span class="muted">Status: ${esc(LAST_REVIEWED)}</span></div>
+    <button class="quick-btn" data-go="script">Being pulled over right now?<small>Open the Quick Script \u2192</small></button>
+    ${cards}
+  </div>`;
+}
+
+function renderTopic(id){
+  const t=topicById(id); if(!t) return renderHome();
+  return `<div class="topbar">
+    <button class="icon-btn" data-back aria-label="Back">${I.back}</button>
+    <div class="grow"><span class="eyebrow">Alberta</span><h1 class="truncate">${esc(t.title)}</h1></div>
+  </div>
+  <div class="wrap">${t.body}</div>`;
+}
+
+function renderScript(){
+  return `<div class="topbar"><div class="grow"><span class="eyebrow">${esc(APP_NAME)}</span><h1>Quick Script</h1></div></div>
+  <div class="wrap">
+    <div class="disclaimer"><b>Stay safe first.</b> Keep your hands visible and stay calm \u2014 these words matter, but your physical safety comes first.</div>
+
+    <div class="sec-head"><span class="label">Am I free to go?</span><span class="rule"></span></div>
+    <div class="script">"Am I being detained, or am I free to go?"</div>
+
+    <div class="sec-head"><span class="label">Declining further questions</span><span class="rule"></span></div>
+    <div class="script">"I\u2019m happy to give you my licence, registration and insurance. I\u2019d prefer not to answer other questions."</div>
+
+    <div class="sec-head"><span class="label">If they ask to search</span><span class="rule"></span></div>
+    <div class="script">"I do not consent to a search of my vehicle."</div>
+
+    <div class="sec-head"><span class="label">If you\u2019re detained or arrested</span><span class="rule"></span></div>
+    <div class="script">"I want to speak to a lawyer. I have nothing further to say until I do."</div>
+
+    <div class="sec-head"><span class="label">Roadside breath test</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13.5px;line-height:1.6">Comply with this one immediately \u2014 it\u2019s mandatory in Alberta with no grounds required, and there\u2019s no right to a lawyer first for this specific test. Save any concerns for afterward.</div>
+  </div>`;
+}
+
+function renderCard(){
+  return `<div class="topbar"><div class="grow"><span class="eyebrow">${esc(APP_NAME)}</span><h1>My Card</h1></div>
+    <button class="icon-btn" data-edit-card aria-label="Edit">${I.edit}</button>
+  </div>
+  <div class="wrap">
+    <div class="disclaimer">A quiet way to reach one person if you want to. Nothing is sent automatically, nothing is tracked \u2014 tapping "Text now" just opens your own Messages app with this pre-filled.</div>
+    ${contact.name||contact.phone?`
+      <div class="card">
+        <div style="font-family:var(--serif);font-size:18px;margin-bottom:4px">${esc(contact.name||'(no name set)')}</div>
+        <div class="muted" style="font-size:14px;margin-bottom:12px">${esc(contact.phone||'(no number set)')}</div>
+        <div class="muted" style="font-size:13.5px;line-height:1.6;font-style:italic">"${esc(contact.message)}"</div>
+      </div>
+      ${contact.phone?`<a class="btn primary block" href="sms:${esc(contact.phone)}?body=${encodeURIComponent(contact.message)}">${I.send} Text now</a>`:''}
+    `:`<div class="empty">${I.shield}<div class="t">No card set up yet</div><div>Tap the pencil to add a contact and a message you can send in one tap.</div></div>`}
+  </div>`;
+}
+
+function renderSettings(){
+  return `<div class="topbar"><div class="grow"><span class="eyebrow">${esc(APP_NAME)}</span><h1>Settings</h1></div></div>
+  <div class="wrap">
+    <div class="sec-head"><span class="label">Support &amp; Backup</span><span class="rule"></span></div>
+    <div class="card row" data-go="support" style="cursor:pointer"><div class="grow"><div>Support &amp; Backup</div><div class="muted" style="font-size:13px">Export/restore your card, and support EGS.</div></div><span class="muted">${I.chevronR}</span></div>
+
+    <div class="sec-head"><span class="label">Privacy</span><span class="rule"></span></div>
+    <div class="card row" data-go="privacy" style="cursor:pointer"><div class="grow"><div>Privacy &amp; how this works</div><div class="muted" style="font-size:13px">What we collect, where your data lives, how we make money.</div></div><span class="muted">${I.chevronR}</span></div>
+
+    <div class="sec-head"><span class="label">About</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13px;line-height:1.6">
+      <b style="color:var(--paper)">${esc(APP_NAME)}</b> \u2014 general information about your rights in Alberta, kept on this device.<br>
+      ${esc(LAST_REVIEWED)}.<br>
+      Enlightened Global Solutions \u00b7 built in Canada.
+    </div>
+  </div>`;
+}
+
+function renderPrivacy(){
+  return `<div class="topbar">
+    <button class="icon-btn" data-back aria-label="Back">${I.back}</button>
+    <div class="grow"><span class="eyebrow">${esc(APP_NAME)}</span><h1>Privacy</h1></div>
+  </div>
+  <div class="wrap">
+    <div class="sec-head"><span class="label">What we collect</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13.5px;line-height:1.6">Nothing. No account, no sign-up, no email. We don't know who you are, and we don't track what you do in this app.</div>
+
+    <div class="sec-head"><span class="label">Where your data lives</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13.5px;line-height:1.6">On this device only \u2014 your emergency card is stored in your phone's own storage. We never receive a copy. There's no server for it to go to.</div>
+
+    <div class="sec-head"><span class="label">When this app touches the internet</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13.5px;line-height:1.6">Only to load the app itself \u2014 no data leaves your phone to do that. Tapping "Text now" opens your own phone's Messages app; we're never part of that transfer. No analytics, no background calls, no notifications, ever.</div>
+
+    <div class="sec-head"><span class="label">Your data, your control</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13.5px;line-height:1.6">Export a backup any time \u2014 it's a plain file you keep. Delete anything, any time; nothing needs our permission.</div>
+
+    <div class="sec-head"><span class="label">How EGS makes money</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13.5px;line-height:1.6">${APP_NAME} is free, always. If it's meant something to you, a contribution below helps keep EGS independent \u2014 but there's never any obligation.</div>
+
+    <div class="card row" data-go="support" style="cursor:pointer;margin-top:12px"><div class="grow"><div>Support EGS &amp; back up your data</div><div class="muted" style="font-size:13px">Payment options, export/restore, how EGS works.</div></div><span class="muted">${I.chevronR}</span></div>
+
+    <div class="card" style="margin-top:6px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--paper-faint)">Enlightened Global Solutions \u00b7 Built in Canada<br>Read the code \u00b7 check for yourself</div>
+  </div>`;
+}
+
+const APP_BACKUP_DESC = "Save your emergency card to a file. Keep it safe \u2014 you can restore it anytime, even on a new phone or after reinstalling.";
+const APP_MONETIZATION = { model:'free', blurb:`${APP_NAME} is free to use, always. If it's meant something to you, a contribution below helps keep EGS independent \u2014 but there's never any obligation.` };
+
+function renderSupport(){
+  const tabs=PAYMENT_TABS.map(t=>`<button class="btn sm ${t.id===supportTab?'primary':''}" data-pay-tab="${t.id}">${t.label}</button>`).join('');
+  return `<div class="topbar">
+    <button class="icon-btn" data-back aria-label="Back">${I.back}</button>
+    <div class="grow"><span class="eyebrow">${esc(APP_NAME)}</span><h1>Support &amp; Backup</h1></div>
+  </div>
+  <div class="wrap">
+    <div class="sec-head"><span class="label">Back up your data</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13.5px;line-height:1.6">${APP_BACKUP_DESC}</div>
+    <div class="row" style="gap:10px;margin:10px 0 22px">
+      <button class="btn primary" style="flex:1" data-export>${I.download} Export</button>
+      <label class="btn" style="flex:1;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px">${I.upload} Restore<input type="file" accept="application/json,.json" hidden data-import></label>
+    </div>
+
+    <div class="sec-head"><span class="label">Free, always</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13.5px;line-height:1.6">${APP_MONETIZATION.blurb}</div>
+
+    ${egsSupportCoreHtml(tabs)}
+  </div>`;
+}
+
+function egsSupportCoreHtml(tabs){
+  return `<div class="sec-head"><span class="label">Support EGS</span><span class="rule"></span></div>
+    <div class="card muted" style="font-size:13.5px;line-height:1.6">Enlightened Global Solutions is a one-person, Canadian shop building tools the way I'd want them built \u2014 privacy-first, no subscriptions, no shortcuts. If this app has been useful to you, a contribution below helps keep it that way.</div>
+    <div class="row" data-go="privacy" style="cursor:pointer;margin:6px 0 18px"><span class="muted" style="font-size:13px">\ud83d\udd12 Our privacy promise &amp; how we make money \u2192</span></div>
+
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin:4px 0 12px">${tabs}</div>
+    <div id="pay-detail">${paymentDetailHtml(supportTab)}</div>
+
+    <div class="card" style="margin-top:18px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--paper-faint)">Built by one person in Canada \u00b7 no shareholders, no ads, ever<br>Contributions are voluntary. Every bit helps keep EGS independent. Thank you.</div>`;
+}
+
+function paymentDetailHtml(tab){
+  if(tab==='interac'){
+    return `<div class="card">
+      <div style="font-weight:600;margin-bottom:10px">Interac e-Transfer (Canada)</div>
+      <div class="row" style="margin-bottom:8px"><b style="font-size:14px">${PAYMENT_CONFIG.interacEmail}</b><button class="btn sm" data-copy="${PAYMENT_CONFIG.interacEmail}">Copy</button></div>
+      <div class="row" style="margin-bottom:6px"><div class="grow muted" style="font-size:13px">Message / memo</div><b style="font-size:13px">${PAYMENT_CONFIG.interacMemo}</b></div>
+      <div class="row"><div class="grow muted" style="font-size:13px">Auto-deposit</div><b style="font-size:13px;color:var(--accent)">Enabled</b></div>
+    </div>
+    <div class="muted" style="font-size:12.5px;text-align:center;margin-top:10px;line-height:1.5">Open your Canadian bank app \u2192 Interac e-Transfer \u2192 Send to the email above.<br>No password needed if auto-deposit is enabled. \ud83c\udf41</div>`;
+  }
+  if(tab==='btc'){
+    return `<div class="card">
+      <div style="font-weight:600;margin-bottom:10px">Bitcoin</div>
+      <div style="font-family:var(--mono);font-size:12.5px;word-break:break-all;color:var(--paper-dim)">${PAYMENT_CONFIG.btc}</div>
+      <button class="btn sm block" style="margin-top:10px" data-copy="${PAYMENT_CONFIG.btc}">Copy address</button>
+    </div>`;
+  }
+  if(tab==='card') return `<a class="btn primary block" href="${PAYMENT_CONFIG.stripe}" target="_blank" rel="noopener">Open secure checkout</a>`;
+  if(tab==='paypal') return `<a class="btn primary block" href="${PAYMENT_CONFIG.paypal}" target="_blank" rel="noopener">Donate via PayPal</a>`;
+  if(tab==='wise') return `<a class="btn primary block" href="${PAYMENT_CONFIG.wise}" target="_blank" rel="noopener">Send via Wise</a>`;
+  return '';
+}
+
+function bindCopyButtons(scope){
+  scope.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+    try{ await navigator.clipboard.writeText(b.dataset.copy); toast('Copied'); }
+    catch(e){ toast('Could not copy \u2014 long-press the text to select it instead'); }
+  });
+}
+
+/* ---- bind ---- */
+function bind(){
+  $app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  $app.querySelectorAll('[data-back]').forEach(b=>b.onclick=goBack);
+  $app.querySelectorAll('[data-topic]').forEach(c=>c.onclick=()=>go('topic',c.dataset.topic));
+  const editCard=$app.querySelector('[data-edit-card]'); if(editCard) editCard.onclick=openEditCard;
+  $app.querySelectorAll('[data-pay-tab]').forEach(b=>b.onclick=()=>{
+    supportTab=b.dataset.payTab;
+    $app.querySelectorAll('[data-pay-tab]').forEach(x=>x.classList.toggle('primary',x.dataset.payTab===supportTab));
+    const detail=document.getElementById('pay-detail'); if(detail){ detail.innerHTML=paymentDetailHtml(supportTab); bindCopyButtons(detail); }
+  });
+  bindCopyButtons($app);
+  const exp=$app.querySelector('[data-export]'); if(exp) exp.onclick=exportData;
+  const imp=$app.querySelector('[data-import]'); if(imp) imp.onchange=importData;
+}
+
+function openEditCard(){
+  sheet(`<h2>My Card</h2>
+    <div class="field"><label>Name</label><input class="input" id="c-name" placeholder="Who to text" value="${esc(contact.name)}"></div>
+    <div class="field"><label>Phone number</label><input class="input" id="c-phone" type="tel" placeholder="e.g. 780 555 0123" value="${esc(contact.phone)}"></div>
+    <div class="field"><label>Message</label><textarea class="input" id="c-msg" style="min-height:100px">${esc(contact.message)}</textarea></div>
+    <button class="btn primary block" id="c-save">Save</button>`);
+  setTimeout(()=>$mr.querySelector('#c-name').focus(),50);
+  $mr.querySelector('#c-save').onclick=()=>{
+    contact.name=$mr.querySelector('#c-name').value.trim();
+    contact.phone=$mr.querySelector('#c-phone').value.trim();
+    contact.message=$mr.querySelector('#c-msg').value.trim()||contact.message;
+    persist.contact(); closeSheet(); render(); toast('Saved');
+  };
+}
+
+/* ---- sheets ---- */
+const $mr=document.getElementById('modal-root');
+function closeSheet(){ $mr.innerHTML=''; }
+function sheet(html){
+  $mr.innerHTML=`<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;
+  $mr.querySelector('[data-scrim]').addEventListener('click',e=>{ if(e.target.hasAttribute('data-scrim')) closeSheet(); });
+}
+
+/* ---- backup ---- */
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function exportData(){
+  toast('Building backup\u2026');
+  const dump={app:'roadside', version:1, exportedAt:now(), contact};
+  const blob=new Blob([JSON.stringify(dump)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`roadside-backup-${todayKey()}.json`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Backup downloaded');
+  settings.lastBackupAt=now(); persist.settings();
+}
+async function importData(e){
+  const file=e.target.files&&e.target.files[0]; if(!file)return;
+  if(!confirm('Restore will REPLACE your saved card with the backup. Continue?')) return;
+  try{
+    const text=await file.text(); const d=JSON.parse(text);
+    if(d.app!=='roadside') throw new Error('Not a Roadside backup');
+    contact=d.contact||contact;
+    persist.contact();
+    e.target.value='';
+    go('card'); toast('Backup restored');
+  }catch(err){ alert('Could not restore: '+err.message); }
+}
+
+/* ---- Add to Home Screen prompt (quiet, once, never nags) ---- */
+let deferredInstallPrompt=null;
+let installPromptShown=false;
+function isStandaloneApp(){ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true; }
+function isIOSDevice(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream; }
+
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  maybeShowInstallPrompt();
+});
+if(isIOSDevice()) setTimeout(maybeShowInstallPrompt,1200);
+
+function maybeShowInstallPrompt(){
+  if(installPromptShown||isStandaloneApp()||localStorage.getItem('installPromptDismissed')) return;
+  if(deferredInstallPrompt) showInstallBanner('android');
+  else if(isIOSDevice()) showInstallBanner('ios');
+}
+function showInstallBanner(mode){
+  if(installPromptShown) return;
+  installPromptShown=true;
+  const el=document.createElement('div');
+  el.id='install-banner';
+  el.innerHTML = mode==='android'
+    ? `<div class="txt"><b>Add ${esc(APP_NAME)} to your home screen</b>So it's there before you ever need it \u2014 works offline.</div>
+       <button class="btn primary sm" id="install-go">Add</button>
+       <button class="icon-btn" id="install-x" aria-label="Dismiss" style="width:36px;height:36px;flex:none">${I.x}</button>`
+    : `<div class="txt"><b>Add ${esc(APP_NAME)} to your home screen</b>Tap Share, then "Add to Home Screen."</div>
+       <button class="icon-btn" id="install-x" aria-label="Dismiss" style="width:36px;height:36px;flex:none">${I.x}</button>`;
+  document.body.appendChild(el);
+  if(mode==='android'){
+    document.getElementById('install-go').onclick=async()=>{
+      if(!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt=null;
+      dismissInstallBanner();
+    };
+  }
+  document.getElementById('install-x').onclick=dismissInstallBanner;
+}
+function dismissInstallBanner(){
+  const el=document.getElementById('install-banner'); if(el) el.remove();
+  localStorage.setItem('installPromptDismissed','1');
+}
+
+/* ---- service worker ---- */
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{})); }
+
+render();
+setTimeout(maybeShowInstallPrompt, 800);
+</script>
+</body>
+</html>
